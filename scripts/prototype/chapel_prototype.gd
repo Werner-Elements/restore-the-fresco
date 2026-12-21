@@ -37,6 +37,9 @@ var _message_label: Label
 var _message_left := 0.0
 var _hover_label: Label
 var _sections_label: Label
+var _map_cells: Array[PanelContainer] = []
+var _map_labels: Array[Label] = []
+var _map_styles: Dictionary = {}
 var _seal_button: Button
 var _tool_buttons: Array[Button] = []
 var _shop_panel: PanelContainer
@@ -257,7 +260,12 @@ func _on_section_ready(section: int) -> void:
 func _seal() -> void:
 	var count := _surface.seal_ready()
 	if count > 0:
-		_say("Sealed %d section%s." % [count, "" if count == 1 else "s"])
+		_say("Sealed %d section%s. The bell can't touch %s now." % [count, "" if count == 1 else "s", "it" if count == 1 else "them"])
+		return
+	var closest := _surface.closest_to_ready()
+	if closest >= 0:
+		_say("Nothing is ready to seal yet. Section %d is %d%% bare; it needs %d%%." % [
+			closest + 1, int(_surface.bare_share(closest) * 100.0), int(FrescoSurface.READY_SHARE * 100.0)], 4.0)
 
 
 func _finish() -> void:
@@ -406,6 +414,7 @@ func _build_ui() -> void:
 	column.add_child(bottom)
 	_hover_label = _label(20)
 	_hover_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hover_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	_hover_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(_hover_label)
 	var belt := HBoxContainer.new()
@@ -418,6 +427,7 @@ func _build_ui() -> void:
 		tool.toggle_mode = true
 		tool.button_group = group
 		tool.custom_minimum_size = Vector2(230, 84)
+		tool.size_flags_vertical = Control.SIZE_SHRINK_END
 		tool.add_theme_font_size_override("font_size", 18)
 		tool.pressed.connect(_select_tool.bind(i))
 		belt.add_child(tool)
@@ -428,6 +438,7 @@ func _build_ui() -> void:
 	seal_box.alignment = BoxContainer.ALIGNMENT_END
 	seal_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(seal_box)
+	_build_section_map(seal_box)
 	_sections_label = _label(20)
 	_sections_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	seal_box.add_child(_sections_label)
@@ -457,9 +468,55 @@ func _update_hud(delta: float) -> void:
 	_sections_label.text = "Sealed %d of %d" % [_surface.sealed_count(), _surface.section_count()]
 	_seal_button.text = "Seal ready sections (%d)  S" % ready
 	_seal_button.disabled = ready == 0
+	_update_section_map()
 	if _message_left > 0.0:
 		_message_left -= delta / maxf(Engine.time_scale, 1.0)
 		_message_label.modulate.a = clampf(_message_left, 0.0, 1.0)
+
+
+## A small map of the 8 sections, far end at the top: sealed, ready to seal, or how bare.
+func _build_section_map(parent: Control) -> void:
+	var title := _label(16)
+	title.text = "Sections (far end at top)"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	parent.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = _surface.sides
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_END
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	parent.add_child(grid)
+	for state: String in ["working", "ready", "sealed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = {"working": Color(0.15, 0.13, 0.12, 0.85), "ready": Color(0.25, 0.55, 0.25, 0.95),
+			"sealed": Color(0.75, 0.58, 0.22, 0.95)}[state]
+		style.set_corner_radius_all(4)
+		style.set_content_margin_all(4)
+		_map_styles[state] = style
+	for i in _surface.section_count():
+		var cell := PanelContainer.new()
+		cell.custom_minimum_size = Vector2(96, 40)
+		var label := _label(14)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cell.add_child(label)
+		grid.add_child(cell)
+		_map_cells.append(cell)
+		_map_labels.append(label)
+
+
+func _update_section_map() -> void:
+	for i in _map_cells.size():
+		var state := "working"
+		var text := "%d · %d%%" % [i + 1, int(_surface.bare_share(i) * 100.0)]
+		if _surface.sealed[i]:
+			state = "sealed"
+			text = "%d · Sealed" % (i + 1)
+		elif _surface.is_section_ready(i):
+			state = "ready"
+			text = "%d · Ready" % (i + 1)
+		_map_cells[i].add_theme_stylebox_override("panel", _map_styles[state])
+		_map_labels[i].text = text
 
 
 func _refresh_tool_buttons() -> void:

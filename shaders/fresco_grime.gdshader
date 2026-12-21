@@ -33,7 +33,11 @@ void fragment() {
 	float dust = texture(mask_dust, UV).r;
 	col = mix(col, dust_color * (0.82 + 0.35 * n2), dust * (0.80 + 0.15 * n));
 
-	float sealed = texture(sealed_map, UV).r;
+	// Section state: 0 = working, 0.5 = ready to seal, 1 = sealed.
+	float state = texture(sealed_map, UV).r;
+	float sealed = step(0.75, state);
+	float ready = step(0.25, state) * (1.0 - sealed);
+	col = mix(col, vec3(0.75, 1.0, 0.7), ready * (0.10 + 0.08 * sin(TIME * 3.0)));
 
 	// Brush outline where the pointer is.
 	float d = distance(UV, hover_uv);

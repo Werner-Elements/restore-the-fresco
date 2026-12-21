@@ -12,7 +12,7 @@ signal section_ready(section: int)
 
 const SIZE := 512                ## Mask resolution, in pixels per side.
 const CLEAN := 0.05              ## A layer counts as gone below this.
-const READY_SHARE := 0.97        ## Share of a section's pixels that must be bare to seal it.
+const READY_SHARE := 0.95        ## Share of a section's pixels that must be bare to seal it.
 const BRUSH_RADIUS := [10, 14, 18, 22, 26]  ## Brush radius in mask pixels, by tool level.
 
 var layer_ids: Array[String] = []
@@ -171,6 +171,7 @@ func scrub(uv: Vector2, layer: int, level: int, delta: float, speed_bonus: float
 			_clean_count[s] += 1
 			if not _ready_reported[s] and is_section_ready(s):
 				_ready_reported[s] = true
+				_set_state(s, 0.5)
 				section_ready.emit(s)
 	masks[layer] = mask
 	_cleared[layer] += removed
@@ -205,7 +206,7 @@ func seal_ready() -> int:
 		return 0
 	for s: int in to_seal:
 		sealed[s] = true
-		sealed_image.set_pixel(s % sides, s / sides, Color.WHITE)
+		_set_state(s, 1.0)
 	for layer in masks.size():
 		var mask: PackedFloat32Array = masks[layer]
 		var image: Image = images[layer]
@@ -222,6 +223,22 @@ func seal_ready() -> int:
 	sealed_texture.update(sealed_image)
 	refresh_textures()
 	return to_seal.size()
+
+
+## Share of a section that's bare paint (0 to 1).
+func bare_share(section: int) -> float:
+	if sealed[section]:
+		return 1.0
+	return float(_clean_count[section]) / float(maxi(_section_pixels[section], 1))
+
+
+## The unsealed section closest to being ready, or -1 if every section is sealed.
+func closest_to_ready() -> int:
+	var best := -1
+	for s in section_count():
+		if not sealed[s] and (best < 0 or bare_share(s) > bare_share(best)):
+			best = s
+	return best
 
 
 func sealed_count() -> int:
@@ -280,6 +297,12 @@ func florins_paid() -> float:
 
 # --- Internals ---------------------------------------------------------------
 
+## Section state for the shader: 0 = working, 0.5 = ready to seal, 1 = sealed.
+func _set_state(section: int, value: float) -> void:
+	sealed_image.set_pixel(section % sides, section / sides, Color(value, value, value))
+	sealed_texture.update(sealed_image)
+
+
 func _index(x: int, y: int) -> int:
 	return clampi(y, 0, SIZE - 1) * SIZE + clampi(x, 0, SIZE - 1)
 
@@ -316,5 +339,7 @@ func _recount_sections() -> void:
 			if _is_bare(_index(x, y)):
 				_clean_count[section_at(x, y)] += 1
 	for s in section_count():
-		if not is_section_ready(s):
-			_ready_reported[s] = false
+		if not sealed[s]:
+			var ready := is_section_ready(s)
+			_ready_reported[s] = ready
+			_set_state(s, 0.5 if ready else 0.0)
