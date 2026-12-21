@@ -22,6 +22,8 @@
     "assistant_max_tool_level": 3
   },
   "repair_seconds": 6,
+  "play_efficiency": 0.25,
+  "_play_efficiency_note": "Share of a tool's top clearing speed a real player gets. Measured in the first chapel playtest (one section in about 25 minutes before speeds went up 4x).",
   "time_lost_to_bells": 0.1,
   "bell": {
     "shrink_per_day": 0.1,
@@ -36,17 +38,17 @@
   },
   "target_affordable_share": 0.67,
   "layers": [
-    { "id": "dust", "name": "Dust and cobwebs", "speed_cm2_per_s": 400, "pay_per_m2": 10, "level2_price": 60,
+    { "id": "dust", "name": "Dust and cobwebs", "speed_cm2_per_s": 1600, "pay_per_m2": 10, "level2_price": 60,
       "tools": ["Soft brush", "Badger brush", "Wide hake", "Twin hake", "Hand vacuum"] },
-    { "id": "soot", "name": "Candle soot", "speed_cm2_per_s": 250, "pay_per_m2": 20, "level2_price": 120,
+    { "id": "soot", "name": "Candle soot", "speed_cm2_per_s": 1000, "pay_per_m2": 20, "level2_price": 120,
       "tools": ["Damp sponge", "Natural sponge", "Sponge block", "Sponge roller", "Steam pencil"] },
-    { "id": "varnish", "name": "Yellowed varnish", "speed_cm2_per_s": 160, "pay_per_m2": 35, "level2_price": 240,
+    { "id": "varnish", "name": "Yellowed varnish", "speed_cm2_per_s": 640, "pay_per_m2": 35, "level2_price": 240,
       "tools": ["Cotton swab", "Swab bundle", "Solvent gel", "Gel compress", "Solvent roller"] },
-    { "id": "salt_bloom", "name": "Salt bloom", "speed_cm2_per_s": 150, "pay_per_m2": 70, "level2_price": 500,
+    { "id": "salt_bloom", "name": "Salt bloom", "speed_cm2_per_s": 600, "pay_per_m2": 70, "level2_price": 500,
       "tools": ["Poultice pad", "Large pad", "Pulp wrap", "Double wrap", "Poultice press"] },
-    { "id": "overpaint", "name": "Old overpaint", "speed_cm2_per_s": 110, "pay_per_m2": 140, "level2_price": 1000,
+    { "id": "overpaint", "name": "Old overpaint", "speed_cm2_per_s": 440, "pay_per_m2": 140, "level2_price": 1000,
       "tools": ["Scalpel", "Steady blade", "Magnifier blade", "Micro-scalpel", "Ultrasonic scalpel"] },
-    { "id": "crust", "name": "Plaster crust", "speed_cm2_per_s": 80, "pay_per_m2": 280, "level2_price": 2000,
+    { "id": "crust", "name": "Plaster crust", "speed_cm2_per_s": 320, "pay_per_m2": 280, "level2_price": 2000,
       "tools": ["Micro-chisel", "Fine chisel", "Air-abrasive pen", "Cleaning laser", "Cooled laser"] }
   ],
   "scaffold": ["Ladder", "Trestle platform", "Rolling tower", "Full scaffold", "Bridge scaffold"],

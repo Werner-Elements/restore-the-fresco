@@ -181,6 +181,7 @@ func estimate_minutes(location_id: String, tool_level: int, skill_points: float)
 	var seconds_per_m2 := 0.0
 	for layer_id: String in loc["layers"]:
 		seconds_per_m2 += 10000.0 / float(layer(layer_id)["speed_cm2_per_s"])
+	seconds_per_m2 /= float(data.get("play_efficiency", 1.0))  # real players overlap strokes and miss specks
 	var area: float = loc["area_m2"]
 	var cleaning := area * seconds_per_m2 / (tool_speed(tool_level) * speed_from_skills * helper_factor)
 	var layer_count: int = loc["layers"].size()

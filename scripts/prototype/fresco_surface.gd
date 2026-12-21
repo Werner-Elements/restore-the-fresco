@@ -12,8 +12,8 @@ signal section_ready(section: int)
 
 const SIZE := 512                ## Mask resolution, in pixels per side.
 const CLEAN := 0.05              ## A layer counts as gone below this.
-const READY_SHARE := 0.95        ## Share of a section's pixels that must be bare to seal it.
-const BRUSH_RADIUS := [10, 14, 18, 22, 26]  ## Brush radius in mask pixels, by tool level.
+const READY_SHARE := 0.90        ## Share of a section's pixels that must be bare to seal it.
+const BRUSH_RADIUS := [16, 22, 28, 34, 40]  ## Brush radius in mask pixels, by tool level.
 
 var layer_ids: Array[String] = []
 var masks: Array[PackedFloat32Array] = []
