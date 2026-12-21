@@ -41,6 +41,7 @@ var _map_cells: Array[PanelContainer] = []
 var _map_labels: Array[Label] = []
 var _map_styles: Dictionary = {}
 var _seal_button: Button
+var _pointer_tip: Label
 var _tool_buttons: Array[Button] = []
 var _shop_panel: PanelContainer
 var _shop_rows: VBoxContainer
@@ -166,6 +167,7 @@ func _process(delta: float) -> void:
 	var uv := _pointer_uv()
 	var layer_id: String = _location["layers"][_selected]
 	var level: int = _levels[layer_id]
+	_update_pointer_tip(uv)
 	if uv.x >= 0.0:
 		_material.set_shader_parameter("hover_uv", uv)
 		_material.set_shader_parameter("brush_radius_uv", float(_surface.brush_radius(level)) / FrescoSurface.SIZE)
@@ -192,11 +194,21 @@ func _pointer_uv() -> Vector2:
 	return VaultBuilder.uv_at(_vault.to_local(hit["position"]))
 
 
+func _update_pointer_tip(uv: Vector2) -> void:
+	var show := uv.x >= 0.0 and not _menu_open and _surface.is_section_ready(_surface.section_at_uv(uv))
+	_pointer_tip.visible = show
+	if show:
+		_pointer_tip.text = "Ready to seal · S"
+		_pointer_tip.position = get_viewport().get_mouse_position() + Vector2(28.0, 20.0)
+
+
 ## PLACEHOLDER text: what's under the pointer and which tool it needs.
 func _describe_spot(uv: Vector2) -> String:
 	var section := _surface.section_at_uv(uv)
 	if _surface.sealed[section]:
 		return "Section %d · sealed" % (section + 1)
+	if _surface.is_section_ready(section):
+		return "Section %d · ready to seal (S)" % (section + 1)
 	var top := _surface.top_layer_at_uv(uv)
 	if top < 0:
 		return "Section %d · bare paint" % (section + 1)
@@ -433,6 +445,12 @@ func _build_ui() -> void:
 		belt.add_child(tool)
 		_tool_buttons.append(tool)
 	_refresh_tool_buttons()
+	# The seal button sits in the belt, where the player is already looking.
+	_seal_button = _button("Seal (S)", _seal)
+	_seal_button.custom_minimum_size = Vector2(200, 84)
+	_seal_button.size_flags_vertical = Control.SIZE_SHRINK_END
+	_seal_button.add_theme_font_size_override("font_size", 18)
+	belt.add_child(_seal_button)
 	var seal_box := VBoxContainer.new()
 	seal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	seal_box.alignment = BoxContainer.ALIGNMENT_END
@@ -442,9 +460,12 @@ func _build_ui() -> void:
 	_sections_label = _label(20)
 	_sections_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	seal_box.add_child(_sections_label)
-	_seal_button = _button("Seal", _seal)
-	_seal_button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	seal_box.add_child(_seal_button)
+
+	# A tip that follows the pointer over a section that's ready to seal.
+	_pointer_tip = _label(20)
+	_pointer_tip.add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
+	_pointer_tip.visible = false
+	layer.add_child(_pointer_tip)
 
 	# Menus.
 	_shop_rows = VBoxContainer.new()
@@ -466,8 +487,13 @@ func _update_hud(delta: float) -> void:
 	_clock_label.modulate = Color(1.0, 0.72, 0.3) if _timer.is_warning() else Color.WHITE
 	var ready := _surface.ready_sections().size()
 	_sections_label.text = "Sealed %d of %d" % [_surface.sealed_count(), _surface.section_count()]
-	_seal_button.text = "Seal ready sections (%d)  S" % ready
-	_seal_button.disabled = ready == 0
+	if ready > 0:
+		_seal_button.text = "Seal (S)\n%d ready" % ready
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 250.0)
+		_seal_button.modulate = Color(0.7, 1.0, 0.65).lerp(Color(0.95, 1.25, 0.9), pulse)
+	else:
+		_seal_button.text = "Seal (S)\nnothing ready"
+		_seal_button.modulate = Color(0.7, 0.7, 0.7)
 	_update_section_map()
 	if _message_left > 0.0:
 		_message_left -= delta / maxf(Engine.time_scale, 1.0)
