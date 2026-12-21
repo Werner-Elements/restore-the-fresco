@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Placeholder app icon: a wax seal. Replace with your own art. -->
+  <rect width="128" height="128" rx="24" fill="#f3e6cf"/>
+  <path d="M64 18c6 0 9 5 15 6s11-2 15 2 1 10 4 15 8 8 8 14-5 9-6 15 2 11-2 15-10 1-15 4-8 8-14 8-9-5-15-6-11 2-15-2-1-10-4-15-8-8-8-14 5-9 6-15-2-11 2-15 10-1 15-4 8-8 14-8z" fill="#8e2f3b"/>
+  <circle cx="64" cy="64" r="30" fill="none" stroke="#c9707b" stroke-width="4"/>
+  <circle cx="64" cy="64" r="10" fill="#f3e6cf"/>
+</svg>

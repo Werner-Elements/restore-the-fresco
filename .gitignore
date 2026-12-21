@@ -1,0 +1,26 @@
+# Godot 4: the editor rebuilds these
+.godot/
+/android/
+
+# Builds and exports
+/build/
+/export/
+export_credentials.cfg
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.exe
+*.pck
+
+# macOS and Windows clutter
+.DS_Store
+Thumbs.db
+
+# Blender autosaves and backups
+*.blend1
+*.blend2
+*.blend@
+
+# GarageBand projects live outside the repo (iCloud or Time Machine); commit exported stems only
+*.band/
