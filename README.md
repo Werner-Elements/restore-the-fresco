@@ -60,6 +60,27 @@ section before the evening bell. By Werner Elements, LLC.
   First-pass weights.
 - **`scenes/main.tscn`**: a placeholder start screen that proves everything above runs.
 
+## The chapel prototype
+
+Press **Start the chapel prototype** on the title screen. Placeholder art and text throughout:
+the fresco is a geometric stand-in drawn in code (`scripts/prototype/placeholder_art.gd`), to be
+replaced with your painting.
+
+| Control | What it does |
+|---|---|
+| Hold left mouse button (or a finger) | Scrub with the selected tool |
+| 1, 2, 3 or click the tool belt | Dust brush, soot sponge, varnish swab |
+| B | Shop: buy the next tool level (the chapel stops at level 3). Pauses the bell |
+| S | Seal every bare section |
+| Esc | Pause |
+| Mouse wheel | Walk along the chapel |
+| F1 | Test speed (10x), to try the bell and sealing quickly |
+
+What it shows: the vault at the design doc's size (5 × 6 m, 8 sections), the three layers coming
+off in order, pay per cm² from the balance data, the shop, the bell bringing soot back to unsealed
+sections, sealing, and a graded finish. Not in it yet: scaffold, breaks and repairs, helpers,
+collectibles, sound.
+
 ## Where the numbers live
 
 The balance sheet is the source of truth. When you change a number there, copy it into

@@ -36,6 +36,13 @@ func _ready() -> void:
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
 
+	var start := Button.new()
+	start.text = "Start the chapel prototype"
+	start.custom_minimum_size = Vector2(360, 64)
+	start.add_theme_font_size_override("font_size", 24)
+	start.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/prototype/chapel_prototype.tscn"))
+	box.add_child(start)
+
 	_timer = BellTimer.new()
 	_timer.location_id = "village_chapel"
 	add_child(_timer)
