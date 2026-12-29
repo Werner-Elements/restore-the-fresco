@@ -71,7 +71,8 @@ func tool_price(layer_id: String, level: int) -> int:
 	if level <= 1:
 		return 0
 	var base: float = layer(layer_id)["level2_price"]
-	return int(round(base * pow(data["prices"]["tool_level_ratio"], level - 2)))
+	var multipliers: Array = data["prices"]["level_price_multipliers"]
+	return int(round(base * float(multipliers[clampi(level, 1, multipliers.size()) - 1])))
 
 
 ## Price of a Grip or a Head for this tool.
@@ -156,8 +157,10 @@ func cost_to_max(location_id: String) -> float:
 	var prices: Dictionary = data["prices"]
 	var top_tool: int = loc["top_tool_level"]
 	var top_scaffold: int = loc["top_scaffold_level"]
-	var ratio: float = prices["tool_level_ratio"]
-	var level_sum := (pow(ratio, top_tool - 1) - 1.0) / (ratio - 1.0)
+	var level_sum := 0.0  # price of every level up to the cap, in level 2 prices
+	var multipliers: Array = prices["level_price_multipliers"]
+	for level in range(2, top_tool + 1):
+		level_sum += float(multipliers[level - 1])
 	var tools := 0.0
 	for layer_id: String in loc["layers"]:
 		tools += float(layer(layer_id)["level2_price"]) * (level_sum + 2.0 * prices["addon_multiplier"])

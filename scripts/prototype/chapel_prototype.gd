@@ -7,7 +7,8 @@ extends Node3D
 ## the final words. Not in this prototype yet: scaffold, breaks and repairs, helpers, collectibles.
 ##
 ## Controls: hold the left mouse button (or a finger) to scrub. 1, 2, 3 pick a tool.
-## B opens the shop, S seals ready sections, Esc pauses, the mouse wheel walks along the chapel.
+## B opens the shop, S seals ready sections, Esc pauses. The mouse wheel or the up/down arrows
+## move along the chapel; clicking a section on the map looks straight up at it.
 ## F1 toggles test speed (10x) for checking the bell and sealing quickly.
 
 const LOCATION := "village_chapel"
@@ -28,7 +29,8 @@ var _menu_open := false
 var _finished := false
 var _elapsed := 0.0
 var _bells := 0
-var _camera_z := 2.6
+var _focus_z := -0.75        ## The point along the chapel the camera looks up at.
+var _focus_target := -0.75
 
 var _florins_label: Label
 var _restored_label: Label
@@ -37,7 +39,7 @@ var _message_label: Label
 var _message_left := 0.0
 var _hover_label: Label
 var _sections_label: Label
-var _map_cells: Array[PanelContainer] = []
+var _map_cells: Array[Button] = []
 var _map_labels: Array[Label] = []
 var _map_styles: Dictionary = {}
 var _seal_button: Button
@@ -154,9 +156,21 @@ func _add_box(size: Vector3, at: Vector3, material: Material) -> void:
 	add_child(box)
 
 
+## Stand a little behind the focus point and look up at it, so a whole bay (both sides) fills the view.
 func _place_camera() -> void:
-	_camera.position = Vector3(0.0, 1.7, _camera_z)
-	_camera.look_at(Vector3(0.0, VaultBuilder.WALL_HEIGHT + 0.9, _camera_z - 3.6), Vector3.UP)
+	var half := VaultBuilder.LENGTH / 2.0
+	_camera.position = Vector3(0.0, 1.7, clampf(_focus_z + 1.6, -half + 0.2, half - 0.2))
+	_camera.look_at(Vector3(0.0, VaultBuilder.WALL_HEIGHT + 0.9, _focus_z), Vector3.UP)
+
+
+## Centre of a bay along the chapel; bay 0 is the far end.
+func _bay_center_z(bay: int) -> float:
+	var bay_length := VaultBuilder.LENGTH / BAYS
+	return -VaultBuilder.LENGTH / 2.0 + bay_length * (bay + 0.5)
+
+
+func _focus_on_section(section: int) -> void:
+	_focus_target = _bay_center_z(section / _surface.sides)
 
 
 # --- Every frame -------------------------------------------------------------
@@ -164,6 +178,9 @@ func _place_camera() -> void:
 func _process(delta: float) -> void:
 	if not _menu_open and not _finished:
 		_elapsed += delta
+	if absf(_focus_target - _focus_z) > 0.001:
+		_focus_z = lerpf(_focus_z, _focus_target, clampf(delta / maxf(Engine.time_scale, 1.0) * 6.0, 0.0, 1.0))
+		_place_camera()
 	var uv := _pointer_uv()
 	var layer_id: String = _location["layers"][_selected]
 	var level: int = _levels[layer_id]
@@ -226,9 +243,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_scrubbing = mb.pressed and not _menu_open
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_walk(-0.25)
+			_walk(-0.3)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_walk(0.25)
+			_walk(0.3)
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if not key.pressed or key.echo:
@@ -240,14 +257,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_B, KEY_TAB: _toggle_shop()
 			KEY_S: _seal()
 			KEY_ESCAPE: _toggle_pause()
+			KEY_UP: _walk(-0.75)
+			KEY_DOWN: _walk(0.75)
 			KEY_F1:
 				Engine.time_scale = 1.0 if Engine.time_scale > 1.0 else 10.0
 				_say("Test speed %s." % ("on (10x)" if Engine.time_scale > 1.0 else "off"))
 
 
 func _walk(step: float) -> void:
-	_camera_z = clampf(_camera_z + step, -1.2, 2.6)
-	_place_camera()
+	_focus_target = clampf(_focus_target + step, _bay_center_z(0), _bay_center_z(BAYS - 1))
 
 
 func _select_tool(index: int) -> void:
@@ -503,7 +521,7 @@ func _update_hud(delta: float) -> void:
 ## A small map of the 8 sections, far end at the top: sealed, ready to seal, or how bare.
 func _build_section_map(parent: Control) -> void:
 	var title := _label(16)
-	title.text = "Sections (far end at top)"
+	title.text = "Sections · click to look (far end at top)"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	parent.add_child(title)
 	var grid := GridContainer.new()
@@ -520,11 +538,15 @@ func _build_section_map(parent: Control) -> void:
 		style.set_content_margin_all(4)
 		_map_styles[state] = style
 	for i in _surface.section_count():
-		var cell := PanelContainer.new()
+		var cell := Button.new()
 		cell.custom_minimum_size = Vector2(96, 40)
+		cell.pressed.connect(_focus_on_section.bind(i))
+		cell.mouse_filter = Control.MOUSE_FILTER_STOP
 		var label := _label(14)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(label)
 		grid.add_child(cell)
 		_map_cells.append(cell)
@@ -541,7 +563,8 @@ func _update_section_map() -> void:
 		elif _surface.is_section_ready(i):
 			state = "ready"
 			text = "%d · Ready" % (i + 1)
-		_map_cells[i].add_theme_stylebox_override("panel", _map_styles[state])
+		for look: String in ["normal", "hover", "pressed", "focus"]:
+			_map_cells[i].add_theme_stylebox_override(look, _map_styles[state])
 		_map_labels[i].text = text
 
 

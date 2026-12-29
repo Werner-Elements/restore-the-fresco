@@ -73,7 +73,8 @@ replaced with your painting.
 | B | Shop: buy the next tool level (the chapel stops at level 3). Pauses the bell |
 | S | Seal every bare section |
 | Esc | Pause |
-| Mouse wheel | Walk along the chapel |
+| Mouse wheel or up/down arrows | Move along the chapel |
+| Click a section on the map | Look straight up at that section |
 | F1 | Test speed (10x), to try the bell and sealing quickly |
 
 What it shows: the vault at the design doc's size (5 × 6 m, 8 sections), the three layers coming
