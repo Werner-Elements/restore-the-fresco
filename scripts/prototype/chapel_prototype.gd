@@ -24,6 +24,7 @@ var _location: Dictionary
 var _levels: Dictionary = {}     # layer id -> tool level bought
 var _selected: int = 0
 var _florins: float = 0.0
+var _florins_earned: float = 0.0  # total paid this job, before spending
 var _scrubbing := false
 var _menu_open := false
 var _finished := false
@@ -193,7 +194,9 @@ func _process(delta: float) -> void:
 		_material.set_shader_parameter("hover_uv", Vector2(-1.0, -1.0))
 		_hover_label.text = ""
 	if _scrubbing and not _menu_open and not _finished and uv.x >= 0.0:
-		_florins += _surface.scrub(uv, _selected, level, delta)
+		var paid := _surface.scrub(uv, _selected, level, delta)
+		_florins += paid
+		_florins_earned += paid
 		_surface.refresh_textures()
 	_update_hud(delta)
 	if _surface.all_sealed() and not _finished:
@@ -306,7 +309,7 @@ func _finish() -> void:
 	var seals := Grading.seals(1.0, 0, minutes, float(_location["target_minutes"]), float(_location["area_m2"]))
 	var result := GameState.record_job(LOCATION, seals)
 	_finish_label.text = "The village chapel is restored.\n\n%d of 5 seals\n%.1f minutes · %d bell%s · ƒ%d earned\nReputation +%d · %s" % [
-		seals, minutes, _bells, "" if _bells == 1 else "s", int(_florins), result["reputation_earned"], result["rank"]]
+		seals, minutes, _bells, "" if _bells == 1 else "s", int(round(_florins_earned)), result["reputation_earned"], result["rank"]]
 	_set_menu(_finish_panel, true)
 
 
