@@ -262,7 +262,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE: _toggle_pause()
 			KEY_UP: _walk(-0.75)
 			KEY_DOWN: _walk(0.75)
-			KEY_F1:
+			KEY_F1 when OS.is_debug_build():  # off in release exports, so testers can't trip it
 				Engine.time_scale = 1.0 if Engine.time_scale > 1.0 else 10.0
 				_say("Test speed %s." % ("on (10x)" if Engine.time_scale > 1.0 else "off"))
 

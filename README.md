@@ -75,7 +75,7 @@ replaced with your painting.
 | Esc | Pause |
 | Mouse wheel or up/down arrows | Move along the chapel |
 | Click a section on the map | Look straight up at that section |
-| F1 | Test speed (10x), to try the bell and sealing quickly |
+| F1 | Test speed (10x), to try the bell and sealing quickly (editor only; off in release exports) |
 
 What it shows: the vault at the design doc's size (5 × 6 m, 8 sections), the three layers coming
 off in order, pay per cm² from the balance data, the shop, the bell bringing soot back to unsealed
