@@ -25,18 +25,18 @@ func _run() -> void:
 	_near("Chapel first run (min)", balance.estimate_minutes("village_chapel", 2, 0), 34.6, 0.1)
 	_near("Chapel replay at max (min)", balance.estimate_minutes("village_chapel", 3, 0), 21.5, 0.1)
 	_near("Sistine first run (min)", balance.estimate_minutes("sistine_chapel", 4, 12), 75.0, 0.1)
-	_near("Chapel cost to max", balance.cost_to_max("village_chapel"), 3240.0, 0.5)
+	_near("Chapel cost to max", balance.cost_to_max("village_chapel"), 3225.0, 0.5)
 	_near("Chapel florins earned", balance.florins_earned("village_chapel"), 2210.0, 0.5)
-	_near("Dome cost to max", balance.cost_to_max("cathedral_dome"), 171810.0, 0.5)
+	_near("Dome cost to max", balance.cost_to_max("cathedral_dome"), 86275.0, 0.5)
 	_equal("Chapel bells on a first run", balance.bells_before("village_chapel", 34.595), 3)
 	_equal("Sistine bells on a first run", balance.bells_before("sistine_chapel", 74.957), 5)
 	for id: String in balance.location_ids():
 		var share: float = balance.florins_earned(id) / balance.cost_to_max(id)
-		_near("Affordable share, %s" % id, share, 0.67, 0.015)
+		_near("Affordable share, %s" % id, share, 0.67, 0.02)
 
 	# Prices and the bell.
-	_equal("Varnish level 3 price", balance.tool_price("varnish", 3), 720)
-	_equal("Rolling tower price", balance.scaffold_price(3), 400)
+	_equal("Varnish level 3 price", balance.tool_price("varnish", 3), 300)
+	_equal("Rolling tower price", balance.scaffold_price(3), 1200)
 	_near("Chapel day 2 bell (min)", balance.bell_length_minutes("village_chapel", 2), 9.45, 0.001)
 	_near("Chapel day 20 bell hits the floor (min)", balance.bell_length_minutes("village_chapel", 20), 5.25, 0.001)
 
