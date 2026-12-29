@@ -37,6 +37,7 @@
     "points_per_new_seal": 1
   },
   "target_affordable_share": 0.67,
+  "_target_note": "Every location except the demo chapel. The chapel pays more so a first run can max everything there and get hooked.",
   "layers": [
     { "id": "dust", "name": "Dust and cobwebs", "speed_cm2_per_s": 1600, "pay_per_m2": 10, "level2_price": 25,
       "tools": ["Soft brush", "Badger brush", "Wide hake", "Twin hake", "Hand vacuum"] },
@@ -62,7 +63,7 @@
   "locations": [
     { "id": "village_chapel", "name": "Village chapel", "demo": true, "rank_needed": "Unknown",
       "target_minutes": 35, "area_m2": 34, "sections": 8, "top_tool_level": 3, "top_scaffold_level": 2,
-      "first_bell_minutes": 10.5, "pay_multiplier": 1.0, "base_reputation": 100, "collectibles": 3,
+      "first_bell_minutes": 10.5, "pay_multiplier": 1.5, "base_reputation": 100, "collectibles": 3,
       "layers": ["dust", "soot", "varnish"] },
     { "id": "roadside_shrine", "name": "Roadside shrine", "demo": false, "rank_needed": "Journeyman",
       "target_minutes": 17, "area_m2": 17, "sections": 4, "top_tool_level": 3, "top_scaffold_level": 2,

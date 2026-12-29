@@ -26,13 +26,16 @@ func _run() -> void:
 	_near("Chapel replay at max (min)", balance.estimate_minutes("village_chapel", 3, 0), 21.5, 0.1)
 	_near("Sistine first run (min)", balance.estimate_minutes("sistine_chapel", 4, 12), 75.0, 0.1)
 	_near("Chapel cost to max", balance.cost_to_max("village_chapel"), 3225.0, 0.5)
-	_near("Chapel florins earned", balance.florins_earned("village_chapel"), 2210.0, 0.5)
+	_near("Chapel florins earned", balance.florins_earned("village_chapel"), 3315.0, 0.5)
 	_near("Dome cost to max", balance.cost_to_max("cathedral_dome"), 86275.0, 0.5)
 	_equal("Chapel bells on a first run", balance.bells_before("village_chapel", 34.595), 3)
 	_equal("Sistine bells on a first run", balance.bells_before("sistine_chapel", 74.957), 5)
 	for id: String in balance.location_ids():
 		var share: float = balance.florins_earned(id) / balance.cost_to_max(id)
-		_near("Affordable share, %s" % id, share, 0.67, 0.02)
+		if id == "village_chapel":
+			_check("The demo chapel lets a first run max everything (%.2f)" % share, share >= 1.0)
+		else:
+			_near("Affordable share, %s" % id, share, 0.67, 0.02)
 
 	# Prices and the bell.
 	_equal("Varnish level 3 price", balance.tool_price("varnish", 3), 300)
@@ -130,7 +133,7 @@ func _test_surface(balance: Node) -> void:
 	_check("The bell brings soot back to unsealed cleaned areas (%d pixels)" % returned, returned > 0)
 	_equal("Sealed sections stay clean after the bell", full.top_layer_at_uv(Vector2(0.25, 0.125)), -1)
 	_equal("Unsealed cleaned areas get soot again", full.top_layer_at_uv(Vector2(0.25, 0.375)), 1)
-	_near("Full chapel pay matches the sheet (2,210)", _max_pay(balance), 2210.0, 1.0)
+	_near("Full chapel pay matches the sheet (3,315)", _max_pay(balance), 3315.0, 1.5)
 
 
 func _scrub_section(surface: FrescoSurface, section: int, layer: int) -> void:
